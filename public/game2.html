@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保卫萝卜 - 星露谷极繁像素重制版</title>
+    <style>
+        /* 引入像素风与可爱风的中文字体 */
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+
+        /* 页面基础：水蓝色到白色的渐变 + 极繁主义星露谷像素网格背景 */
+        body {
+            margin: 0;
+            padding: 0;
+            background: 
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.15), rgba(255,255,255,0.15) 4px, transparent 4px, transparent 40px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.15), rgba(255,255,255,0.15) 4px, transparent 4px, transparent 40px),
+                linear-gradient(to bottom, #74b9ff, #f5f6fa);
+            background-attachment: fixed;
+            font-family: 'ZCOOL KuaiLe', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 网页背景悬浮手绘小萝卜 */
+        .bg-carrot {
+            position: fixed;
+            font-size: 32px;
+            pointer-events: none;
+            opacity: 0.35;
+            z-index: 1;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.15));
+        }
+        .bg-c1 { top: 120px; left: 5%; animation: carrotFloat 4s ease-in-out infinite; }
+        .bg-c2 { top: 220px; right: 6%; animation: carrotFloat 5s ease-in-out infinite 1s; }
+        .bg-c3 { bottom: 150px; left: 4%; animation: carrotFloat 6s ease-in-out infinite 0.5s; }
+        .bg-c4 { bottom: 250px; right: 5%; animation: carrotFloat 4.5s ease-in-out infinite 1.5s; }
+
+        @keyframes carrotFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-20px) rotate(15deg) scale(1.1); }
+        }
+
+        /* 游戏大标题：距离顶部至少300px，Q弹可爱风 */
+        .game-title-container {
+            margin-top: 320px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: titleFloat 3s ease-in-out infinite;
+            z-index: 5;
+        }
+        .game-title {
+            font-size: 85px;
+            font-family: 'ZCOOL KuaiLe', sans-serif;
+            background: linear-gradient(to bottom, #ff7675, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(4px 4px 0px #fff) drop-shadow(-4px -4px 0px #fff) drop-shadow(6px 6px 0px #2f3542);
+            letter-spacing: 12px;
+            position: relative;
+        }
+        .game-title::after {
+            content: '轻量重制版 🥕';
+            position: absolute;
+            bottom: -22px;
+            right: 10px;
+            font-size: 16px;
+            -webkit-text-fill-color: #ffa502;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        /* 核心布局大容器 */
+        .main-container {
+            width: 100%;
+            max-width: 1800px;
+            display: flex;
+            justify-content: center;
+            align-items: stretch; /* 保持三栏高度一致对齐 */
+            gap: 20px;
+            padding: 25px;
+            box-sizing: border-box;
+            margin-bottom: 50px;
+            z-index: 5;
+        }
+
+        /* 星露谷木质精装边框面板 */
+        .pixel-panel {
+            background-color: #fffae8;
+            border: 6px solid #4a2e1b;
+            box-shadow: inset -6px -6px 0px #eccc68, inset 6px 6px 0px #fff, 8px 8px 0px rgba(0,0,0,0.25);
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-size: 22px;
+            color: #4a2e1b;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 4px dashed #4a2e1b;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        /* ================= 左侧：关卡栏 ================= */
+        .level-sidebar { width: 220px; flex-shrink: 0; }
+        .level-grid { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; justify-content: space-between; }
+        .level-btn {
+            background: linear-gradient(135deg, #ff9f43, #ff793f);
+            color: white;
+            border: 4px solid #4a2e1b;
+            padding: 8px 0;
+            font-size: 16px;
+            font-family: 'ZCOOL KuaiLe', sans-serif;
+            cursor: pointer;
+            box-shadow: inset -4px -4px 0px #cd6133;
+            text-shadow: 2px 2px 0px #333;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .level-btn:hover { background: #ffb142; transform: translateX(2px); }
+        .level-btn.active { background: linear-gradient(135deg, #2ed573, #26af58); box-shadow: inset -4px -4px 0px #1e7e34; }
+
+        /* ================= 中间：画布主容器 ================= */
+        .game-canvas-container { display: flex; flex-direction: column; position: relative; }
+        .game-status-bar {
+            background: linear-gradient(to bottom, #7ed6df, #22a6b3);
+            border: 5px solid #4a2e1b;
+            border-bottom: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            color: #fff;
+            padding: 10px 20px;
+            box-sizing: border-box;
+            text-shadow: 2px 2px 0px #000;
+            box-shadow: inset -4px -4px 0px #138996;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 2px solid #4a2e1b;
+        }
+        #gameCanvas {
+            background-color: #78e08f;
+            border: 6px solid #4a2e1b;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.25);
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* 彩带飘落图层专用画布 */
+        #fxCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        /* ================= 右侧：商店与说明 ================= */
+        .right-sidebar { width: 360px; flex-shrink: 0; gap: 15px; }
+        .weapon-shop-section { flex-grow: 2; display: flex; flex-direction: column; }
+        .weapon-list { display: flex; flex-direction: column; gap: 10px; flex-grow: 1; justify-content: center; }
+        .weapon-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background-color: #fff;
+            border: 4px solid #4a2e1b;
+            box-shadow: inset -4px -4px 0px #dcdde1;
+            cursor: pointer;
+        }
+        .weapon-item:hover { background-color: #fff2cc; }
+        .weapon-item.selected { background-color: #ffcb74; border-color: #ff4757; box-shadow: inset -4px -4px 0px #f6b93b; }
+        .weapon-icon {
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            border: 3px solid #4a2e1b;
+            background: #f1f2f6;
+        }
+        .wp-bottle { background-color: #74b9ff; }
+        .wp-sun { background-color: #ff7675; }
+        .wp-snow { background-color: #81ecec; }
+        .weapon-info { flex-grow: 1; font-size: 13px; color: #2f3542; }
+        .weapon-name { font-weight: bold; color: #4a2e1b; font-size: 15px;}
+        .weapon-cost { color: #ff4757; font-weight: bold; font-size: 14px;}
+
+        .info-box-section {
+            flex-grow: 1; font-size: 13px; line-height: 1.5; color: #4a2e1b;
+            background-color: #f5f6fa; border: 3px dashed #4a2e1b; padding: 10px; margin-top: 10px;
+        }
+        .info-box-section ul { margin: 0; padding-left: 18px; }
+
+        /* ================= 自定义精美结算弹窗 (星露谷极繁风) ================= */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            width: 420px;
+            text-align: center;
+            border: 8px solid #4a2e1b;
+            position: relative;
+            transform: scale(0.8);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popUp { to { transform: scale(1); } }
+
+        /* 胜利特化风格 */
+        .modal-win {
+            background-color: #fff9e6;
+            box-shadow: inset -8px -8px 0px #f1c40f, 0px 12px 0px rgba(0,0,0,0.4);
+        }
+        /* 失败特化风格 */
+        .modal-lose {
+            background-color: #fce4e4;
+            box-shadow: inset -8px -8px 0px #c0392b, 0px 12px 0px rgba(0,0,0,0.4);
+            border-color: #5c1d16;
+        }
+
+        .modal-title {
+            font-size: 36px;
+            margin-top: 10px;
+            text-shadow: 2px 2px 0px #fff;
+        }
+        .modal-win .modal-title { color: #f39c12; }
+        .modal-lose .modal-title { color: #c0392b; text-shadow: 2px 2px 0px #fff; }
+
+        /* 泪奔小萝卜表情包组件 */
+        .cry-carrot-box {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            position: relative;
+            font-size: 70px;
+            line-height: 120px;
+        }
+        .cry-tear {
+            position: absolute;
+            font-size: 24px;
+            color: #3498db;
+            animation: tearDrop 1s infinite linear;
+        }
+        .tear-left { left: 15px; top: 45px; }
+        .tear-right { right: 15px; top: 45px; animation-delay: 0.5s; }
+
+        @keyframes tearDrop {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(40px); opacity: 0; }
+        }
+
+        .modal-btn {
+            background: #2ed573;
+            color: white;
+            border: 4px solid #4a2e1b;
+            padding: 10px 30px;
+            font-size: 18px;
+            font-family: 'ZCOOL KuaiLe', sans-serif;
+            cursor: pointer;
+            box-shadow: inset -4px -4px 0px #26af58;
+            margin: 20px 0;
+            text-shadow: 1px 1px 0 #000;
+        }
+        .modal-btn:hover { background: #26af58; transform: translateY(-2px); }
+        .modal-lose .modal-btn { background: #ff4757; box-shadow: inset -4px -4px 0px #ee5253; }
+
+        /* 版权区域 */
+        .copyright {
+            margin-top: auto; padding: 20px; text-align: center; font-size: 13px;
+            color: #57606f; border-top: 4px double #4a2e1b; width: 100%; background-color: #ffffff99;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 悬浮手绘风小萝卜背景物 -->
+    <div class="bg-carrot bg-c1">🥕</div>
+    <div class="bg-carrot bg-c2">🥕</div>
+    <div class="bg-carrot bg-c3">🥕</div>
+    <div class="bg-carrot bg-c4">🥕</div>
+
+    <!-- 顶端大标题 -->
+    <div class="game-title-container">
+        <div class="game-title">保卫萝卜</div>
+    </div>
+
+    <!-- 核心布局大容器 -->
+    <div class="main-container">
+        
+        <!-- 左侧栏：关卡切换 -->
+        <div class="level-sidebar pixel-panel">
+            <div class="panel-title">⭐ 关卡选择 ⭐</div>
+            <div class="level-grid">
+                <button class="level-btn active" onclick="changeLevel(1)">Level 01</button>
+                <button class="level-btn" onclick="changeLevel(2)">Level 02</button>
+                <button class="level-btn" onclick="changeLevel(3)">Level 03</button>
+                <button class="level-btn" onclick="changeLevel(4)">Level 04</button>
+                <button class="level-btn" onclick="changeLevel(5)">Level 05</button>
+                <button class="level-btn" onclick="changeLevel(6)">Level 06</button>
+                <button class="level-btn" onclick="changeLevel(7)">Level 07</button>
+                <button class="level-btn" onclick="changeLevel(8)">Level 08</button>
+                <button class="level-btn" onclick="changeLevel(9)">Level 09</button>
+                <button class="level-btn" onclick="changeLevel(10)">Level 10</button>
+            </div>
+        </div>
+
+        <!-- 中间栏：画境战场与特效重叠层 -->
+        <div class="game-canvas-container">
+            <div class="game-status-bar">
+                <div class="status-item">💰 金币: <span id="coin-display" style="color:#eccc68">10000</span></div>
+                <div class="status-item">❤️ 萝卜: <span id="hp-display" style="color:#ff7675">10</span>/10</div>
+                <div class="status-item">⚔️ 波次: <span id="wave-display" style="color:#1e90ff">1</span>/5</div>
+            </div>
+            
+            <div style="position: relative;">
+                <canvas id="gameCanvas" width="800" height="530"></canvas>
+                <!-- 特效画布：负责在胜利时画出彩带爆炸 -->
+                <canvas id="fxCanvas" width="800" height="530"></canvas>
+                
+                <!-- 交互弹窗：完美内嵌于画布区 -->
+                <div class="game-overlay" id="victoryOverlay">
+                    <div class="modal-content modal-win">
+                        <div class="modal-title">🎉 胜利啦！</div>
+                        <div style="font-size: 50px; margin: 15px 0;">🏆✨🥕</div>
+                        <div style="color: #4a2e1b; font-size:16px;">成功守卫庄稼，金币收益拉满！</div>
+                        <button class="modal-btn" onclick="closeOverlay('victoryOverlay'); nextLevel();">下一关卡</button>
+                    </div>
+                </div>
+
+                <div class="game-overlay" id="defeatOverlay">
+                    <div class="modal-content modal-lose">
+                        <div class="modal-title">😭 被吃掉啦！</div>
+                        <!-- 流泪大萝卜表情包 -->
+                        <div class="cry-carrot-box">
+                            🥕
+                            <div class="cry-tear tear-left">💧</div>
+                            <div class="cry-tear tear-right">💧</div>
+                        </div>
+                        <div style="color: #5c1d16; font-size:16px;">小怪物啃秃了你的巨型大萝卜...</div>
+                        <button class="modal-btn" onclick="closeOverlay('defeatOverlay'); initGame();">重整旗鼓</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧栏：武器选择 -->
+        <div class="right-sidebar pixel-panel">
+            <div class="weapon-shop-section">
+                <div class="panel-title">🛠️ 武器工坊 🛠️</div>
+                <div class="weapon-list">
+                    <div class="weapon-item selected" onclick="selectWeapon('bottle')" id="wp-bottle">
+                        <div class="weapon-icon wp-bottle">🍾</div>
+                        <div class="weapon-info">
+                            <div class="weapon-name">瓶子炮 (单体高击退)</div>
+                            <div>攻击范围: <span style="color:#2ed573; font-weight:bold;">160 (已翻倍)</span></div>
+                            <div class="weapon-cost">💰 100</div>
+                        </div>
+                    </div>
+
+                    <div class="weapon-item" onclick="selectWeapon('sun')" id="wp-sun">
+                        <div class="weapon-icon wp-sun">🌻</div>
+                        <div class="weapon-info">
+                            <div class="weapon-name">太阳花 (大范围火环)</div>
+                            <div>攻击范围: <span style="color:#2ed573; font-weight:bold;">120 (已翻倍)</span></div>
+                            <div class="weapon-cost">💰 180</div>
+                        </div>
+                    </div>
+
+                    <div class="weapon-item" onclick="selectWeapon('snow')" id="wp-snow">
+                        <div class="weapon-icon wp-snow">❄️</div>
+                        <div class="weapon-info">
+                            <div class="weapon-name">雪花塔 (群体冰封冻)</div>
+                            <div>攻击范围: <span style="color:#2ed573; font-weight:bold;">140 (已翻倍)</span></div>
+                            <div class="weapon-cost">💰 220</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box-section">
+                <div style="font-weight: bold; margin-bottom: 5px; color:#cf6a17;">💡 战术情报板：</div>
+                <ul>
+                    <li>点击右侧防御武器，在地图绿草地上点击进行建造配置。</li>
+                    <li>场景内的<b>石头🪨</b>和<b>草丛🌿</b>是金币的重要暗线来源。</li>
+                    <li>全关卡固定配置 10,000 特权金币。</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 版权声明 -->
+    <div class="copyright">
+        &copy; 2026 保卫萝卜极繁工艺工坊. 本游戏遵循星露谷像素美学设计，支持 Dreamweaver 2025 实时可视化编译. All Rights Reserved.
+    </div>
+
+    <!-- 游戏引擎核心驱动代码 -->
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+
+        let currentLevel = 1;
+        let coins = 10000; 
+        let carrotHp = 10;
+        let currentWave = 1;
+        let selectedWeapon = 'bottle';
+        let isGamePaused = false;
+
+        let towers = [];
+        let monsters = [];
+        let bullets = [];
+        let obstacles = [];
+        let confetti = []; // 彩带粒子数组
+
+        const path = [
+            {x: 800, y: 265}, {x: 640, y: 265}, {x: 640, y: 110},
+            {x: 340, y: 110}, {x: 340, y: 420}, {x: 140, y: 420}, {x: 140, y: 265}
+        ];
+
+        const weaponConfig = {
+            bottle: { cost: 100, range: 160, color: '#0984e3', emoji: '🍾', damage: 18, fireRate: 18 },
+            sun:    { cost: 180, range: 120, color: '#d63031', emoji: '🌻', damage: 9,  fireRate: 30 },
+            snow:   { cost: 220, range: 140, color: '#00cec9', emoji: '❄️', damage: 6,  fireRate: 38, isSlow: true }
+        };
+
+        function initGame() {
+            towers = []; monsters = []; bullets = []; obstacles = []; confetti = [];
+            carrotHp = 10; currentWave = 1; coins = 10000;
+            isGamePaused = false;
+            fxCtx.clearRect(0,0, fxCanvas.width, fxCanvas.height);
+
+            for(let i=0; i<8; i++){
+                obstacles.push({
+                    x: 200 + Math.random() * 400,
+                    y: 70 + Math.random() * 360,
+                    hp: 120 + currentLevel * 20,
+                    type: Math.random() > 0.5 ? '🪨' : '🌿'
+                });
+            }
+            updateUI();
+            spawnWave();
+        }
+
+        function changeLevel(lvl) {
+            currentLevel = lvl;
+            document.querySelectorAll('.level-btn').forEach((btn, idx) => {
+                if(idx === lvl - 1) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            initGame();
+        }
+
+        function nextLevel() {
+            if (currentLevel < 10) changeLevel(currentLevel + 1);
+            else changeLevel(1);
+        }
+
+        function selectWeapon(type) {
+            selectedWeapon = type;
+            document.querySelectorAll('.weapon-item').forEach(item => item.classList.remove('selected'));
+            document.getElementById(`wp-${type}`).classList.add('selected');
+        }
+
+        function updateUI() {
+            document.getElementById('coin-display').innerText = coins;
+            document.getElementById('hp-display').innerText = carrotHp;
+            document.getElementById('wave-display').innerText = currentWave;
+        }
+
+        function triggerOverlay(id) {
+            isGamePaused = true;
+            document.getElementById(id).style.display = 'flex';
+            if(id === 'victoryOverlay') createConfetti();
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // 创建彩带爆发粒子
+        function createConfetti() {
+            const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68', '#ffffff'];
+            for(let i=0; i<120; i++) {
+                confetti.push({
+                    x: Math.random() * fxCanvas.width,
+                    y: Math.random() * -100 - 20,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 3,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 4 - 2
+                });
+            }
+        }
+
+        // 渲染彩带图层
+        function drawConfetti() {
+            fxCtx.clearRect(0,0, fxCanvas.width, fxCanvas.height);
+            confetti.forEach((p, idx) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                fxCtx.save();
+                fxCtx.fillStyle = p.color;
+                fxCtx.translate(p.x, p.y);
+                fxCtx.rotate(p.rotation * Math.PI / 180);
+                fxCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 1.5);
+                fxCtx.restore();
+
+                if(p.y > fxCanvas.height) confetti.splice(idx, 1);
+            });
+        }
+
+        function spawnWave() {
+            let monsterCount = 6 + currentLevel * 2;
+            let baseHp = 90 + currentLevel * 40;
+            let baseSpeed = 1.1 + currentLevel * 0.15;
+
+            for (let i = 0; i < monsterCount; i++) {
+                setTimeout(() => {
+                    if (carrotHp <= 0 || isGamePaused) return;
+                    monsters.push({
+                        x: path[0].x, y: path[0].y, pathIndex: 0,
+                        hp: baseHp, maxHp: baseHp, speed: baseSpeed, currentSpeed: baseSpeed,
+                        slowTimer: 0, emoji: currentLevel % 2 === 0 ? '👾' : '👻'
+                    });
+                }, i * 1100);
+            }
+        }
+
+        canvas.addEventListener('click', (e) => {
+            if(isGamePaused) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (x < 180 && y > 200 && y < 320) return; 
+
+            const config = weaponConfig[selectedWeapon];
+            if (coins >= config.cost) {
+                coins -= config.cost;
+                towers.push({
+                    x: x, y: y, type: selectedWeapon, range: config.range,
+                    damage: config.damage, fireRate: config.fireRate, cooldown: 0, emoji: config.emoji
+                });
+                updateUI();
+            }
+        });
+
+        function gameLoop() {
+            if (!isGamePaused) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // 像素背景网格
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < canvas.width; x += 40) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+                }
+                for (let y = 0; y < canvas.height; y += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+                }
+
+                // 1. 公路
+                ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 44; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+                for(let i=1; i<path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+                ctx.stroke();
+
+                // 2. 萝卜🥕
+                ctx.font = '65px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🥕', 90, 265);
+
+                // 3. 障碍物
+                obstacles.forEach(obs => { ctx.font = '32px Arial'; ctx.fillText(obs.type, obs.x, obs.y); });
+
+                // 4. 防御塔
+                towers.forEach(tower => {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.beginPath();
+                    ctx.arc(tower.x, tower.y, tower.range, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.font = '34px Arial'; ctx.fillText(tower.emoji, tower.x, tower.y);
+
+                    if (tower.cooldown > 0) { tower.cooldown--; } else {
+                        let target = null; let minDist = tower.range;
+                        monsters.forEach(m => {
+                            let dist = Math.hypot(m.x - tower.x, m.y - tower.y);
+                            if (dist < minDist) { minDist = dist; target = m; }
+                        });
+                        if(!target) {
+                            obstacles.forEach(obs => {
+                                let dist = Math.hypot(obs.x - tower.x, obs.y - tower.y);
+                                if(dist < tower.range) target = obs;
+                            });
+                        }
+                        if (target) {
+                            bullets.push({
+                                x: tower.x, y: tower.y, target: target, speed: 8, damage: tower.damage,
+                                isSlow: weaponConfig[tower.type].isSlow, color: weaponConfig[tower.type].color
+                            });
+                            tower.cooldown = tower.fireRate;
+                        }
+                    }
+                });
+
+                // 5. 子弹飞行
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    let b = bullets[i]; let dist = Math.hypot(b.target.x - b.x, b.target.y - b.y);
+                    if (dist < 12) {
+                        b.target.hp -= b.damage;
+                        if (b.isSlow && b.target.slowTimer !== undefined) b.target.slowTimer = 50;
+                        bullets.splice(i, 1); continue;
+                    }
+                    b.x += ((b.target.x - b.x) / dist) * b.speed; b.y += ((b.target.y - b.y) / dist) * b.speed;
+                    ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // 清理障碍
+                for(let i = obstacles.length - 1; i >= 0; i--) {
+                    if(obstacles[i].hp <= 0) { coins += 250; updateUI(); obstacles.splice(i, 1); }
+                }
+
+                // 6. 怪物判定
+                for (let i = monsters.length - 1; i >= 0; i--) {
+                    let m = monsters[i];
+                    m.currentSpeed = (m.slowTimer > 0) ? m.speed * 0.45 : m.speed;
+                    if (m.slowTimer > 0) m.slowTimer--;
+
+                    let targetPoint = path[m.pathIndex + 1];
+                    let dist = Math.hypot(targetPoint.x - m.x, targetPoint.y - m.y);
+
+                    if (dist < m.currentSpeed) {
+                        m.pathIndex++;
+                        if (m.pathIndex >= path.length - 1) {
+                            carrotHp--; updateUI(); monsters.splice(i, 1);
+                            if (carrotHp <= 0) { triggerOverlay('defeatOverlay'); }
+                            continue;
+                        }
+                    } else {
+                        m.x += ((targetPoint.x - m.x) / dist) * m.currentSpeed;
+                        m.y += ((targetPoint.y - m.y) / dist) * m.currentSpeed;
+                    }
+
+                    if (m.hp <= 0) { coins += 60; updateUI(); monsters.splice(i, 1); continue; }
+
+                    ctx.font = '28px Arial'; ctx.fillText(m.emoji, m.x, m.y);
+                    ctx.fillStyle = '#ff4d4d'; ctx.fillRect(m.x - 15, m.y - 22, 30, 4);
+                    ctx.fillStyle = '#2ed573'; ctx.fillRect(m.x - 15, m.y - 22, 30 * (m.hp / m.maxHp), 4);
+                }
+
+                // 7. 关卡完结判定
+                if (monsters.length === 0 && carrotHp > 0) {
+                    if (currentWave < 5) {
+                        currentWave++; updateUI(); spawnWave();
+                    } else {
+                        triggerOverlay('victoryOverlay');
+                    }
+                }
+            } else {
+                // 当游戏处于暂停/结算状态时，持续渲染彩带动画图层
+                if (confetti.length > 0) drawConfetti();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        initGame();
+        gameLoop();
+    </script>
+</body>
+</html>

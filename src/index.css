@@ -1,0 +1,131 @@
+/* src/index.css */
+:root {
+  --bg-color: #050507; /* 极暗背景 */
+  --text-primary: #f5f5f7;
+  --text-secondary: #86868b;
+  --accent-color: #e0e0e0;
+  --accent-active: #ffffff; /* 激活态白色 */
+  --glass-bg: rgba(255, 255, 255, 0.02);
+  --glass-border: rgba(255, 255, 255, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  line-height: 1.6;
+  overflow-x: clip;
+  position: relative;
+}
+
+/* 全局噪音纹理背景 */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background-image: repeating-conic-gradient(
+    #08080a 0deg,
+    var(--bg-color) 45deg,
+    #0a0a0c 90deg,
+    var(--bg-color) 135deg
+  );
+  background-size: 5px 5px; /* 点阵大小 */
+  opacity: 0.15; /* 纹理不透明度 */
+  z-index: -1;
+}
+
+.container {
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 0 4vw;
+}
+
+/* 通用毛玻璃卡片质感 */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 4px;
+}
+/* ========================================================
+   🚀 强力解除所有隐形父级对 Sticky 的锁死状态
+   ======================================================== */
+
+/* 1. 强制特赦所有可能嵌套的顶层标准容器 */
+html,
+body,
+#root,
+main,
+app,
+.app-container,
+[data-reactroot] {
+  overflow: visible !important;
+  overflow-x: clip !important; /* 既防左右晃动，又绝对不杀 sticky */
+  height: auto !important;
+}
+
+/* 2. 确保作品展示区域的直系上级绝不掉链子 */
+section#projects {
+  overflow: visible !important;
+}
+
+/* 3. 顺便给左侧固定栏加一个图层防护，防止被3D背景或动态粒子遮挡 */
+section#projects > div > div:first-child {
+  z-index: 10 !important;
+}
+/* 🚀 1. 让全站所有锚点跳转自带完美的丝滑缓动效果 */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 🚀 2. 白色按钮的 Hover 动效（轻微放大 + 呼吸感拉满） */
+.hero-btn-white {
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  cursor: pointer;
+}
+.hero-btn-white:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+  background-color: #f5f5f5 !important;
+}
+
+/* 🚀 3. 深色按钮的 Hover 动效（背景反转变亮 + 轻微放大） */
+.hero-btn-dark {
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  cursor: pointer;
+}
+.hero-btn-dark:hover {
+  transform: translateY(-2px) scale(1.03);
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+/* --- 修复后的全局文本交互系统 --- */

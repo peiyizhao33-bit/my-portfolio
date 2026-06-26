@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="赖守亮">
+    <meta name="copyright" content="© 2025 赖守亮泡泡英语 - 版权所有">
+    <meta name="description" content="赖守亮泡泡英语 - 趣味英语单词学习游戏，通过点击水泡泡选择答案来学习英文单词">
+    <meta name="generator" content="Adobe Dreamweaver 2025">
+    <!--
+    ============================================
+    赖守亮泡泡英语 (Bubble English)
+    © 2025 赖守亮 - 版权所有
+    兼容 Adobe Dreamweaver 2025 版本
+    支持 HTML5 / CSS3 / ES6 / Canvas API
+    ============================================
+    设计理念：
+    - 马卡龙色系泡泡选项
+    - 克莱因蓝到白色渐变背景
+    - 底部水族馆动态场景
+    - 8个难度等级 + 错题复习系统
+    - 即时反馈与自动进阶
+    ============================================
+    -->
+    <title>赖守亮泡泡英语 - 趣味单词学习游戏</title>
+    <style>
+        :root {
+            --klein-blue: #002FA7;
+            --klein-blue-light: #1a4fcd;
+            --macaron-pink: #F4A7B9;
+            --macaron-mint: #A8E6CF;
+            --macaron-lavender: #C5B4E3;
+            --macaron-peach: #FFD3B6;
+            --macaron-sky: #A4D8F0;
+            --macaron-lemon: #F9E4B7;
+            --macaron-rose: #F0C4D8;
+            --macaron-aqua: #B8D8E8;
+            --text-dark: #2c3e50;
+            --text-light: #5a6c7d;
+            --white-soft: #fefefe;
+            --shadow-soft: 0 8px 32px rgba(0, 30, 80, 0.12);
+            --shadow-card: 0 12px 40px rgba(0, 47, 167, 0.18);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg,
+                    #002FA7 0%,
+                    #1a4fcd 8%,
+                    #3b6fe0 16%,
+                    #6b9aef 25%,
+                    #9abdf5 35%,
+                    #c5daf9 48%,
+                    #e3edfb 60%,
+                    #f0f5fc 72%,
+                    #f8fafd 84%,
+                    #ffffff 100%);
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 20px 280px 20px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: default;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==================== 底部水族馆Canvas ==================== */
+        #aquariumCanvas {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 240px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        /* ==================== 游戏框容器 ==================== */
+        .game-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 960px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 24px 28px 28px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            animation: fadeInUp 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ==================== 顶部等级选择栏 ==================== */
+        .level-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 6px;
+            background: linear-gradient(135deg, #fdf6f9 0%, #f5f0f8 40%, #f0f4f9 100%);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(200, 190, 210, 0.35);
+            position: relative;
+        }
+
+        .level-bar-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-light);
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            padding: 0 4px;
+            opacity: 0.75;
+        }
+
+        .level-btn {
+            flex: 0 0 auto;
+            min-width: 42px;
+            height: 38px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            background: var(--white-soft);
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            white-space: nowrap;
+            padding: 0 14px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            outline: none;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 47, 167, 0.15);
+            border-color: #c5b4e3;
+            background: #fefefe;
+        }
+
+        .level-btn:active {
+            transform: scale(0.94);
+            transition: transform 0.1s ease;
+        }
+
+        .level-btn.active {
+            background: var(--klein-blue);
+            color: #fff;
+            border-color: var(--klein-blue);
+            box-shadow: 0 4px 16px rgba(0, 47, 167, 0.35);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            animation: pulseActive 2.2s ease-in-out infinite;
+        }
+
+        @keyframes pulseActive {
+            0%,
+            100% {
+                box-shadow: 0 4px 16px rgba(0, 47, 167, 0.35);
+            }
+            50% {
+                box-shadow: 0 6px 24px rgba(0, 47, 167, 0.55);
+            }
+        }
+
+        .level-btn.has-errors {
+            border-color: #f4a7b9;
+            animation: errorGlow 1.8s ease-in-out infinite;
+        }
+
+        @keyframes errorGlow {
+            0%,
+            100% {
+                border-color: #f4a7b9;
+                box-shadow: 0 2px 8px rgba(244, 167, 185, 0.25);
+            }
+            50% {
+                border-color: #e8839a;
+                box-shadow: 0 4px 16px rgba(244, 167, 185, 0.5);
+            }
+        }
+
+        .level-btn .error-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: #f4a7b9;
+            border-radius: 50%;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 2px 6px rgba(244, 167, 185, 0.5);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .review-btn {
+            flex: 0 0 auto;
+            height: 38px;
+            border-radius: 20px;
+            border: 2px dashed #c5b4e3;
+            background: linear-gradient(135deg, #fef5f8, #f8f4fb);
+            color: #7b5ea7;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.28s ease;
+            padding: 0 16px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            outline: none;
+        }
+
+        .review-btn:hover {
+            border-color: #a084d4;
+            background: #fdf7fb;
+            box-shadow: 0 4px 14px rgba(160, 132, 212, 0.25);
+            transform: translateY(-2px);
+        }
+        .review-btn:active {
+            transform: scale(0.94);
+        }
+        .review-btn.has-global-errors {
+            border-style: solid;
+            border-color: #f4a7b9;
+            background: #fef5f7;
+            animation: errorGlow 1.8s ease-in-out infinite;
+            color: #d4687c;
+        }
+
+        /* ==================== 游戏主体区域 ==================== */
+        .game-body {
+            display: flex;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        /* 左侧游戏区 */
+        .game-area {
+            flex: 1 1 65%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 6px;
+            position: relative;
+            min-height: 380px;
+        }
+
+        .question-display {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--klein-blue);
+            text-align: center;
+            letter-spacing: 0.06em;
+            padding: 10px 28px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 40px;
+            box-shadow: 0 4px 16px rgba(0, 47, 167, 0.1);
+            border: 1.5px solid rgba(180, 200, 230, 0.35);
+            min-width: 180px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .question-display .level-tag {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--klein-blue-light);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 14px;
+            border-radius: 12px;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .review-mode-badge {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f4a7b9;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 16px;
+            border-radius: 12px;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+            animation: pulseBadge 1.5s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes pulseBadge {
+            0%,
+            100% {
+                box-shadow: 0 2px 8px rgba(244, 167, 185, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 18px rgba(244, 167, 185, 0.7);
+            }
+        }
+
+        .bubbles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 28px 36px;
+            width: 100%;
+            max-width: 440px;
+            padding: 10px;
+            justify-items: center;
+            align-items: center;
+        }
+
+        /* ==================== 泡泡样式 ==================== */
+        .bubble {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.15s ease, box-shadow 0.25s ease;
+            box-shadow:
+                0 8px 28px rgba(0, 0, 0, 0.08),
+                inset 0 -8px 20px rgba(255, 255, 255, 0.5),
+                inset 0 4px 12px rgba(255, 255, 255, 0.7);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #3a3040;
+            text-align: center;
+            letter-spacing: 0.05em;
+            z-index: 1;
+            animation: floatBubble 3.2s ease-in-out infinite;
+            border: 2.5px solid rgba(255, 255, 255, 0.7);
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bubble::before {
+            content: '';
+            position: absolute;
+            top: 14%;
+            left: 22%;
+            width: 28%;
+            height: 20%;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 50%;
+            transform: rotate(-15deg);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .bubble::after {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 38%;
+            width: 10%;
+            height: 8%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .bubble:hover {
+            transform: scale(1.07) translateY(-4px);
+            box-shadow:
+                0 14px 36px rgba(0, 0, 0, 0.14),
+                inset 0 -8px 20px rgba(255, 255, 255, 0.55),
+                inset 0 4px 12px rgba(255, 255, 255, 0.75);
+            z-index: 5;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .bubble:active {
+            transform: scale(0.92);
+            transition: transform 0.08s ease;
+        }
+
+        /* 不同泡泡的浮动动画相位 */
+        .bubble:nth-child(1) {
+            animation-delay: 0s;
+        }
+        .bubble:nth-child(2) {
+            animation-delay: 0.8s;
+        }
+        .bubble:nth-child(3) {
+            animation-delay: 1.6s;
+        }
+        .bubble:nth-child(4) {
+            animation-delay: 2.4s;
+        }
+
+        @keyframes floatBubble {
+            0%,
+            100% {
+                transform: translateY(0px) translateX(0px);
+            }
+            20% {
+                transform: translateY(-11px) translateX(4px);
+            }
+            40% {
+                transform: translateY(-4px) translateX(-3px);
+            }
+            60% {
+                transform: translateY(-13px) translateX(2px);
+            }
+            80% {
+                transform: translateY(-2px) translateX(-5px);
+            }
+        }
+
+        /* 泡泡破裂动画 */
+        .bubble.bursting {
+            animation: burstAnim 0.55s cubic-bezier(0.6, 0.04, 1, 0.34) forwards !important;
+            pointer-events: none !important;
+            cursor: default !important;
+        }
+
+        @keyframes burstAnim {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+                filter: blur(0px);
+            }
+            20% {
+                transform: scale(1.35);
+                opacity: 1;
+                filter: blur(0px);
+            }
+            60% {
+                transform: scale(1.6);
+                opacity: 0.5;
+                filter: blur(3px);
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+                filter: blur(8px);
+            }
+        }
+
+        /* 正确泡泡高亮 */
+        .bubble.highlight-correct {
+            animation: highlightCorrect 0.8s ease-out forwards !important;
+            border-color: #4caf84 !important;
+            box-shadow: 0 0 30px rgba(76, 175, 132, 0.7), 0 0 60px rgba(76, 175, 132, 0.4) !important;
+            z-index: 6 !important;
+        }
+
+        @keyframes highlightCorrect {
+            0% {
+                box-shadow: 0 0 0px rgba(76, 175, 132, 0);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(76, 175, 132, 0.8), 0 0 80px rgba(76, 175, 132, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 10px rgba(76, 175, 132, 0.3), 0 0 20px rgba(76, 175, 132, 0.15);
+            }
+        }
+
+        /* 泡泡颜色变体 - 马卡龙色系 */
+        .bubble-color-0 {
+            background: radial-gradient(circle at 35% 30%, #fde4ec 0%, #f4a7b9 55%, #e8899f 100%);
+        }
+        .bubble-color-1 {
+            background: radial-gradient(circle at 35% 30%, #e0f7ec 0%, #a8e6cf 55%, #7dcca8 100%);
+        }
+        .bubble-color-2 {
+            background: radial-gradient(circle at 35% 30%, #ede4f7 0%, #c5b4e3 55%, #a48dc8 100%);
+        }
+        .bubble-color-3 {
+            background: radial-gradient(circle at 35% 30%, #fff0e8 0%, #ffd3b6 55%, #e8b896 100%);
+        }
+        .bubble-color-4 {
+            background: radial-gradient(circle at 35% 30%, #e4f2fb 0%, #a4d8f0 55%, #7db8d4 100%);
+        }
+        .bubble-color-5 {
+            background: radial-gradient(circle at 35% 30%, #fdf6e0 0%, #f9e4b7 55%, #e0c88a 100%);
+        }
+        .bubble-color-6 {
+            background: radial-gradient(circle at 35% 30%, #fce8f0 0%, #f0c4d8 55%, #d49ab0 100%);
+        }
+        .bubble-color-7 {
+            background: radial-gradient(circle at 35% 30%, #e4f0f8 0%, #b8d8e8 55%, #8fb8cc 100%);
+        }
+
+        /* ==================== 反馈覆盖层 ==================== */
+        .feedback-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 20;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: rgba(255, 255, 255, 0.92);
+            padding: 22px 36px;
+            border-radius: 28px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+            border: 2px solid rgba(200, 190, 210, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .feedback-overlay.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .feedback-emoji {
+            font-size: 3.5rem;
+            line-height: 1;
+            animation: emojiBounce 0.5s ease-out;
+        }
+
+        @keyframes emojiBounce {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .feedback-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--text-dark);
+            text-align: center;
+        }
+        .feedback-answer {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e8839a;
+            letter-spacing: 0.04em;
+        }
+
+        /* ==================== 右侧说明区 ==================== */
+        .info-panel {
+            flex: 0 0 260px;
+            background: linear-gradient(180deg, #fdfafc 0%, #f8f5fa 40%, #f4f1f8 100%);
+            border-radius: var(--radius-md);
+            padding: 20px 18px;
+            border: 1.5px solid rgba(200, 190, 215, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 100px;
+            height: 100px;
+            background: rgba(197, 180, 227, 0.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .info-panel-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--klein-blue);
+            text-align: center;
+            letter-spacing: 0.06em;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed rgba(180, 170, 200, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-section {
+            position: relative;
+            z-index: 1;
+        }
+        .info-section h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #7b5ea7;
+            margin-bottom: 5px;
+            letter-spacing: 0.04em;
+        }
+        .info-section p,
+        .info-section ul {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            letter-spacing: 0.03em;
+        }
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .info-section ul li::before {
+            content: '🫧 ';
+            font-size: 0.7rem;
+        }
+        .info-section ul li {
+            padding: 2px 0;
+        }
+
+        .stats-mini {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        .stat-chip {
+            flex: 1;
+            min-width: 60px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 14px;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--klein-blue);
+            border: 1px solid rgba(180, 170, 200, 0.3);
+            letter-spacing: 0.03em;
+        }
+        .stat-chip span {
+            display: block;
+            font-size: 1.3rem;
+            line-height: 1.2;
+        }
+
+        /* ==================== 版权声明 ==================== */
+        .copyright-bar {
+            position: fixed;
+            bottom: 248px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 12;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.05em;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+            transition: opacity 0.5s ease;
+        }
+
+        /* ==================== 响应式 ==================== */
+        @media (max-width: 900px) {
+            .game-body {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .info-panel {
+                flex: 0 0 auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 14px 12px;
+                font-size: 0.7rem;
+            }
+            .info-panel-title {
+                width: 100%;
+                font-size: 0.9rem;
+            }
+            .bubbles-grid {
+                gap: 16px 20px;
+                max-width: 340px;
+            }
+            .bubble {
+                width: 110px;
+                height: 110px;
+                font-size: 0.95rem;
+            }
+            .question-display {
+                font-size: 1.5rem;
+                padding: 8px 20px;
+            }
+            .game-wrapper {
+                padding: 16px 14px 18px 14px;
+                border-radius: 18px;
+            }
+            .level-btn {
+                min-width: 34px;
+                height: 32px;
+                font-size: 0.75rem;
+                padding: 0 10px;
+                border-radius: 16px;
+            }
+            .review-btn {
+                height: 32px;
+                font-size: 0.72rem;
+                padding: 0 10px;
+            }
+            .copyright-bar {
+                bottom: 230px;
+                font-size: 0.65rem;
+            }
+            #aquariumCanvas {
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .bubbles-grid {
+                gap: 10px 12px;
+                max-width: 260px;
+            }
+            .bubble {
+                width: 85px;
+                height: 85px;
+                font-size: 0.78rem;
+                border-radius: 50%;
+            }
+            .bubble::before {
+                top: 12%;
+                left: 20%;
+                width: 24%;
+                height: 16%;
+            }
+            .bubble::after {
+                top: 7%;
+                left: 35%;
+                width: 8%;
+                height: 6%;
+            }
+            .question-display {
+                font-size: 1.2rem;
+            }
+            .feedback-overlay {
+                padding: 14px 22px;
+                border-radius: 20px;
+                gap: 4px;
+            }
+            .feedback-emoji {
+                font-size: 2.5rem;
+            }
+            .feedback-text {
+                font-size: 1rem;
+            }
+            .game-wrapper {
+                padding: 10px 8px 14px 8px;
+            }
+            .level-bar {
+                gap: 4px;
+            }
+            .level-btn {
+                min-width: 28px;
+                height: 28px;
+                font-size: 0.68rem;
+                padding: 0 7px;
+            }
+            body {
+                padding: 10px 6px 240px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 底部水族馆Canvas ==================== -->
+    <canvas id="aquariumCanvas" aria-hidden="true"></canvas>
+
+    <!-- ==================== 版权声明条 ==================== -->
+    <div class="copyright-bar" id="copyrightBar">
+        © 2025 <strong>赖守亮泡泡英语</strong> — 版权所有 · 兼容 Adobe Dreamweaver 2025
+    </div>
+
+    <!-- ==================== 游戏框 ==================== -->
+    <div class="game-wrapper" id="gameWrapper">
+        <!-- 顶部等级选择栏 -->
+        <div class="level-bar" id="levelBar">
+            <span class="level-bar-label">🎯 等级</span>
+            <!-- 等级按钮由JS动态生成 -->
+            <button class="review-btn" id="reviewBtn" title="复习所有错题">📝 错题复习</button>
+        </div>
+
+        <!-- 游戏主体 -->
+        <div class="game-body">
+            <!-- 左侧游戏区 -->
+            <div class="game-area" id="gameArea">
+                <div class="question-display" id="questionDisplay">
+                    <span class="level-tag" id="levelTag">Level 1</span>
+                    <span id="questionWord">apple</span>
+                </div>
+                <!-- 反馈覆盖层 -->
+                <div class="feedback-overlay" id="feedbackOverlay">
+                    <div class="feedback-emoji" id="feedbackEmoji">😊</div>
+                    <div class="feedback-text" id="feedbackText">你很棒！</div>
+                    <div class="feedback-answer" id="feedbackAnswer"></div>
+                </div>
+                <!-- 泡泡网格 -->
+                <div class="bubbles-grid" id="bubblesGrid">
+                    <!-- 泡泡由JS动态生成 -->
+                </div>
+            </div>
+
+            <!-- 右侧说明区 -->
+            <div class="info-panel" id="infoPanel">
+                <div class="info-panel-title">🫧 游戏说明</div>
+                <div class="info-section">
+                    <h4>🎮 玩法</h4>
+                    <p>看英文单词，点击对应中文释义的<strong>水泡泡</strong>。选对泡泡会破裂并显示笑脸，选错会显示哭脸并提示正确答案。</p>
+                </div>
+                <div class="info-section">
+                    <h4>📚 等级</h4>
+                    <ul>
+                        <li>Level 1-2：基础词汇</li>
+                        <li>Level 3-4：日常用语</li>
+                        <li>Level 5-6：进阶词汇</li>
+                        <li>Level 7-8：初中水平</li>
+                    </ul>
+                </div>
+                <div class="info-section">
+                    <h4>🔄 错题复习</h4>
+                    <p>做错的题目会自动记录。点击<strong>"错题复习"</strong>按钮可集中复习，答对后自动移除。</p>
+                </div>
+                <div class="stats-mini" id="statsMini">
+                    <div class="stat-chip">✅ 正确<span id="statCorrect">0</span></div>
+                    <div class="stat-chip">❌ 错误<span id="statWrong">0</span></div>
+                    <div class="stat-chip">📝 错题<span id="statPending">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // 赖守亮泡泡英语 - 主脚本
+            // © 2025 赖守亮 - 兼容 Dreamweaver 2025
+            // ============================================
+
+            // ---------- 单词库：8个等级 ----------
+            const wordBank = {
+                1: [
+                    { en: 'cat', cn: '猫' }, { en: 'dog', cn: '狗' }, { en: 'bird', cn: '鸟' },
+                    { en: 'fish', cn: '鱼' }, { en: 'rabbit', cn: '兔子' }, { en: 'pig', cn: '猪' },
+                    { en: 'cow', cn: '奶牛' }, { en: 'duck', cn: '鸭子' }, { en: 'hen', cn: '母鸡' },
+                    { en: 'sheep', cn: '绵羊' }, { en: 'horse', cn: '马' }, { en: 'bear', cn: '熊' }
+                ],
+                2: [
+                    { en: 'red', cn: '红色' }, { en: 'blue', cn: '蓝色' }, { en: 'green', cn: '绿色' },
+                    { en: 'yellow', cn: '黄色' }, { en: 'white', cn: '白色' }, { en: 'black', cn: '黑色' },
+                    { en: 'one', cn: '一' }, { en: 'two', cn: '二' }, { en: 'three', cn: '三' },
+                    { en: 'five', cn: '五' }, { en: 'ten', cn: '十' }, { en: 'pink', cn: '粉色' }
+                ],
+                3: [
+                    { en: 'apple', cn: '苹果' }, { en: 'banana', cn: '香蕉' }, { en: 'orange', cn: '橙子' },
+                    { en: 'grape', cn: '葡萄' }, { en: 'milk', cn: '牛奶' }, { en: 'bread', cn: '面包' },
+                    { en: 'egg', cn: '鸡蛋' }, { en: 'rice', cn: '米饭' }, { en: 'cake', cn: '蛋糕' },
+                    { en: 'water', cn: '水' }, { en: 'juice', cn: '果汁' }, { en: 'peach', cn: '桃子' }
+                ],
+                4: [
+                    { en: 'head', cn: '头' }, { en: 'eye', cn: '眼睛' }, { en: 'ear', cn: '耳朵' },
+                    { en: 'nose', cn: '鼻子' }, { en: 'mouth', cn: '嘴巴' }, { en: 'hand', cn: '手' },
+                    { en: 'foot', cn: '脚' }, { en: 'arm', cn: '手臂' }, { en: 'leg', cn: '腿' },
+                    { en: 'hair', cn: '头发' }, { en: 'face', cn: '脸' }, { en: 'neck', cn: '脖子' }
+                ],
+                5: [
+                    { en: 'father', cn: '父亲' }, { en: 'mother', cn: '母亲' }, { en: 'sister', cn: '姐妹' },
+                    { en: 'brother', cn: '兄弟' }, { en: 'teacher', cn: '老师' }, { en: 'doctor', cn: '医生' },
+                    { en: 'nurse', cn: '护士' }, { en: 'student', cn: '学生' }, { en: 'driver', cn: '司机' },
+                    { en: 'cook', cn: '厨师' }, { en: 'friend', cn: '朋友' }, { en: 'baby', cn: '宝宝' }
+                ],
+                6: [
+                    { en: 'book', cn: '书' }, { en: 'pen', cn: '钢笔' }, { en: 'desk', cn: '书桌' },
+                    { en: 'chair', cn: '椅子' }, { en: 'door', cn: '门' }, { en: 'window', cn: '窗户' },
+                    { en: 'bag', cn: '包' }, { en: 'clock', cn: '时钟' }, { en: 'ruler', cn: '尺子' },
+                    { en: 'pencil', cn: '铅笔' }, { en: 'lamp', cn: '台灯' }, { en: 'key', cn: '钥匙' }
+                ],
+                7: [
+                    { en: 'sunny', cn: '晴天' }, { en: 'rainy', cn: '下雨' }, { en: 'cloudy', cn: '多云' },
+                    { en: 'windy', cn: '有风' }, { en: 'spring', cn: '春天' }, { en: 'summer', cn: '夏天' },
+                    { en: 'autumn', cn: '秋天' }, { en: 'winter', cn: '冬天' }, { en: 'hot', cn: '热的' },
+                    { en: 'cold', cn: '冷的' }, { en: 'warm', cn: '温暖的' }, { en: 'cool', cn: '凉爽的' }
+                ],
+                8: [
+                    { en: 'beautiful', cn: '美丽的' }, { en: 'important', cn: '重要的' },
+                    { en: 'different', cn: '不同的' },
+                    { en: 'difficult', cn: '困难的' }, { en: 'interesting', cn: '有趣的' },
+                    { en: 'expensive', cn: '昂贵的' },
+                    { en: 'wonderful', cn: '精彩的' }, { en: 'necessary', cn: '必要的' },
+                    { en: 'possible', cn: '可能的' },
+                    { en: 'popular', cn: '流行的' }, { en: 'comfortable', cn: '舒适的' },
+                    { en: 'dangerous', cn: '危险的' }
+                ]
+            };
+
+            // ---------- 游戏状态 ----------
+            const state = {
+                currentLevel: 1,
+                isReviewMode: false,
+                currentQuestion: null,
+                correctBubbleIndex: -1,
+                isClickLocked: false,
+                wrongItems: {}, // { level: [word_en, ...] }
+                stats: { correct: 0, wrong: 0 },
+                feedbackTimer: null,
+            };
+
+            // 从localStorage加载错题
+            function loadWrongItems() {
+                try {
+                    const saved = localStorage.getItem('bubbleEnglish_wrongItems_v2');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        // 确保所有等级键存在
+                        for (let lv = 1; lv <= 8; lv++) {
+                            if (!parsed[lv]) parsed[lv] = [];
+                        }
+                        state.wrongItems = parsed;
+                    } else {
+                        initEmptyWrongItems();
+                    }
+                } catch (e) {
+                    initEmptyWrongItems();
+                }
+            }
+
+            function initEmptyWrongItems() {
+                state.wrongItems = {};
+                for (let lv = 1; lv <= 8; lv++) {
+                    state.wrongItems[lv] = [];
+                }
+            }
+
+            function saveWrongItems() {
+                try {
+                    localStorage.setItem('bubbleEnglish_wrongItems_v2', JSON.stringify(state.wrongItems));
+                } catch (e) {
+                    // localStorage不可用时的静默处理
+                }
+            }
+
+            function getTotalWrongCount() {
+                let total = 0;
+                for (let lv = 1; lv <= 8; lv++) {
+                    if (state.wrongItems[lv]) total += state.wrongItems[lv].length;
+                }
+                return total;
+            }
+
+            function getLevelWrongCount(level) {
+                return (state.wrongItems[level] && state.wrongItems[level].length) || 0;
+            }
+
+            // ---------- DOM引用 ----------
+            const $levelBar = document.getElementById('levelBar');
+            const $reviewBtn = document.getElementById('reviewBtn');
+            const $questionWord = document.getElementById('questionWord');
+            const $levelTag = document.getElementById('levelTag');
+            const $bubblesGrid = document.getElementById('bubblesGrid');
+            const $feedbackOverlay = document.getElementById('feedbackOverlay');
+            const $feedbackEmoji = document.getElementById('feedbackEmoji');
+            const $feedbackText = document.getElementById('feedbackText');
+            const $feedbackAnswer = document.getElementById('feedbackAnswer');
+            const $gameArea = document.getElementById('gameArea');
+            const $statCorrect = document.getElementById('statCorrect');
+            const $statWrong = document.getElementById('statWrong');
+            const $statPending = document.getElementById('statPending');
+            const $copyrightBar = document.getElementById('copyrightBar');
+
+            // ---------- 生成等级按钮 ----------
+            function buildLevelButtons() {
+                // 清除旧按钮（保留reviewBtn和label）
+                const existingBtns = $levelBar.querySelectorAll('.level-btn');
+                existingBtns.forEach(b => b.remove());
+
+                // 找到label和reviewBtn之间的位置插入
+                const labelEl = $levelBar.querySelector('.level-bar-label');
+                const refNode = labelEl ? labelEl.nextSibling : $levelBar.firstChild;
+
+                for (let lv = 1; lv <= 8; lv++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'level-btn';
+                    btn.textContent = `Lv.${lv}`;
+                    btn.dataset.level = lv;
+                    btn.title = `等级 ${lv} - ${getLevelDescription(lv)}`;
+                    btn.addEventListener('click', () => selectLevel(lv));
+                    $levelBar.insertBefore(btn, refNode);
+                }
+                updateLevelButtonsAppearance();
+            }
+
+            function getLevelDescription(lv) {
+                const descs = {
+                    1: '基础动物',
+                    2: '颜色数字',
+                    3: '水果食物',
+                    4: '身体部位',
+                    5: '家庭职业',
+                    6: '日常用品',
+                    7: '天气季节',
+                    8: '初中词汇'
+                };
+                return descs[lv] || '';
+            }
+
+            function updateLevelButtonsAppearance() {
+                const allBtns = $levelBar.querySelectorAll('.level-btn');
+                allBtns.forEach(btn => {
+                    const lv = parseInt(btn.dataset.level);
+                    btn.classList.remove('active', 'has-errors');
+                    // 移除旧错误标记
+                    const oldDot = btn.querySelector('.error-dot');
+                    if (oldDot) oldDot.remove();
+
+                    if (lv === state.currentLevel && !state.isReviewMode) {
+                        btn.classList.add('active');
+                    }
+                    const wc = getLevelWrongCount(lv);
+                    if (wc > 0) {
+                        btn.classList.add('has-errors');
+                        const dot = document.createElement('span');
+                        dot.className = 'error-dot';
+                        dot.textContent = wc > 99 ? '99+' : wc;
+                        btn.appendChild(dot);
+                    }
+                });
+
+                // 更新错题复习按钮
+                const totalWrong = getTotalWrongCount();
+                if (totalWrong > 0) {
+                    $reviewBtn.classList.add('has-global-errors');
+                    $reviewBtn.textContent = `📝 错题复习(${totalWrong})`;
+                } else {
+                    $reviewBtn.classList.remove('has-global-errors');
+                    $reviewBtn.textContent = '📝 错题复习';
+                }
+                updateStatsDisplay();
+            }
+
+            function updateStatsDisplay() {
+                $statCorrect.textContent = state.stats.correct;
+                $statWrong.textContent = state.stats.wrong;
+                $statPending.textContent = getTotalWrongCount();
+            }
+
+            // ---------- 选择等级 ----------
+            function selectLevel(level) {
+                if (state.isClickLocked) return;
+                state.currentLevel = level;
+                state.isReviewMode = false;
+                // 移除复习模式标记
+                const oldBadge = $gameArea.querySelector('.review-mode-badge');
+                if (oldBadge) oldBadge.remove();
+                updateLevelButtonsAppearance();
+                $levelTag.textContent = `Level ${level}`;
+                generateNewQuestion();
+            }
+
+            // ---------- 错题复习 ----------
+            function startReviewMode() {
+                if (state.isClickLocked) return;
+                const totalWrong = getTotalWrongCount();
+                if (totalWrong === 0) {
+                    showQuickMessage('🎉 没有错题需要复习！太棒了！');
+                    return;
+                }
+                state.isReviewMode = true;
+                state.currentLevel = null; // 复习模式不限定等级
+                updateLevelButtonsAppearance();
+                // 添加复习标记
+                const oldBadge = $gameArea.querySelector('.review-mode-badge');
+                if (oldBadge) oldBadge.remove();
+                const badge = document.createElement('div');
+                badge.className = 'review-mode-badge';
+                badge.textContent = '📝 错题复习中';
+                $gameArea.insertBefore(badge, $gameArea.firstChild);
+                $levelTag.textContent = '复习模式';
+                generateReviewQuestion();
+            }
+
+            function generateReviewQuestion() {
+                // 收集所有错题
+                const allWrong = [];
+                for (let lv = 1; lv <= 8; lv++) {
+                    if (state.wrongItems[lv]) {
+                        state.wrongItems[lv].forEach(enWord => {
+                            allWrong.push({ en: enWord, level: lv });
+                        });
+                    }
+                }
+                if (allWrong.length === 0) {
+                    // 错题已清空
+                    state.isReviewMode = false;
+                    const oldBadge = $gameArea.querySelector('.review-mode-badge');
+                    if (oldBadge) oldBadge.remove();
+                    state.currentLevel = 1;
+                    updateLevelButtonsAppearance();
+                    $levelTag.textContent = 'Level 1';
+                    showQuickMessage('🎉 所有错题已复习完毕！');
+                    generateNewQuestion();
+                    return;
+                }
+                // 随机选一个错题
+                const randomWrong = allWrong[Math.floor(Math.random() * allWrong.length)];
+                // 找到该单词的完整数据
+                const levelWords = wordBank[randomWrong.level];
+                const wordData = levelWords.find(w => w.en === randomWrong.en);
+                if (!wordData) {
+                    // 数据异常，移除该错题
+                    removeWrongItem(randomWrong.level, randomWrong.en);
+                    generateReviewQuestion();
+                    return;
+                }
+                const correctCn = wordData.cn;
+                // 生成错误选项（从该等级其他单词中选）
+                const otherCns = levelWords
+                    .filter(w => w.cn !== correctCn)
+                    .map(w => w.cn);
+                const shuffledOthers = shuffleArray([...otherCns]);
+                const wrongOptions = shuffledOthers.slice(0, 3);
+                // 如果不够3个，从其他等级补充
+                while (wrongOptions.length < 3) {
+                    const randLv = Math.floor(Math.random() * 8) + 1;
+                    const randWords = wordBank[randLv];
+                    const extraCn = randWords.find(w => !wrongOptions.includes(w.cn) && w.cn !== correctCn);
+                    if (extraCn && !wrongOptions.includes(extraCn.cn)) {
+                        wrongOptions.push(extraCn.cn);
+                    } else {
+                        wrongOptions.push('（干扰项）');
+                    }
+                }
+                const options = shuffleArray([correctCn, ...wrongOptions]);
+                state.currentQuestion = {
+                    en: randomWrong.en,
+                    correctCn: correctCn,
+                    options: options,
+                    level: randomWrong.level,
+                };
+                state.correctBubbleIndex = options.indexOf(correctCn);
+                state.isClickLocked = false;
+                $levelTag.textContent = `复习 Lv.${randomWrong.level}`;
+                renderQuestion();
+            }
+
+            function removeWrongItem(level, enWord) {
+                if (state.wrongItems[level]) {
+                    state.wrongItems[level] = state.wrongItems[level].filter(w => w !== enWord);
+                    saveWrongItems();
+                }
+            }
+
+            function addWrongItem(level, enWord) {
+                if (!state.wrongItems[level]) state.wrongItems[level] = [];
+                if (!state.wrongItems[level].includes(enWord)) {
+                    state.wrongItems[level].push(enWord);
+                    saveWrongItems();
+                }
+            }
+
+            // ---------- 生成新题目 ----------
+            function generateNewQuestion() {
+                if (state.isReviewMode) {
+                    generateReviewQuestion();
+                    return;
+                }
+                const level = state.currentLevel;
+                const words = wordBank[level];
+                if (!words || words.length < 4) return;
+
+                // 有一定概率从错题中出题（约40%）
+                const levelWrongs = state.wrongItems[level] || [];
+                let selectedWord;
+                if (levelWrongs.length > 0 && Math.random() < 0.4) {
+                    const randomWrongEn = levelWrongs[Math.floor(Math.random() * levelWrongs.length)];
+                    const found = words.find(w => w.en === randomWrongEn);
+                    selectedWord = found || words[Math.floor(Math.random() * words.length)];
+                } else {
+                    selectedWord = words[Math.floor(Math.random() * words.length)];
+                }
+
+                const correctCn = selectedWord.cn;
+                const otherCns = words
+                    .filter(w => w.cn !== correctCn)
+                    .map(w => w.cn);
+                const shuffledOthers = shuffleArray([...otherCns]);
+                const wrongOptions = shuffledOthers.slice(0, 3);
+                const options = shuffleArray([correctCn, ...wrongOptions]);
+
+                state.currentQuestion = {
+                    en: selectedWord.en,
+                    correctCn: correctCn,
+                    options: options,
+                    level: level,
+                };
+                state.correctBubbleIndex = options.indexOf(correctCn);
+                state.isClickLocked = false;
+                $levelTag.textContent = `Level ${level}`;
+                renderQuestion();
+            }
+
+            function renderQuestion() {
+                const q = state.currentQuestion;
+                if (!q) return;
+                $questionWord.textContent = q.en;
+                // 清除旧泡泡
+                $bubblesGrid.innerHTML = '';
+                // 清除反馈
+                hideFeedback();
+                // 生成泡泡
+                const colorIndices = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 4);
+                q.options.forEach((optionText, index) => {
+                    const bubble = document.createElement('div');
+                    bubble.className = `bubble bubble-color-${colorIndices[index]}`;
+                    bubble.textContent = optionText;
+                    bubble.dataset.index = index;
+                    bubble.addEventListener('click', (e) => onBubbleClick(index, bubble, e));
+                    // 触摸事件
+                    bubble.addEventListener('touchend', (e) => {
+                        e.preventDefault();
+                        onBubbleClick(index, bubble, e);
+                    });
+                    $bubblesGrid.appendChild(bubble);
+                });
+                // 重新触发浮动动画（重置动画）
+                const allBubbles = $bubblesGrid.querySelectorAll('.bubble');
+                allBubbles.forEach((b, i) => {
+                    b.style.animation = 'none';
+                    b.offsetHeight; // 强制回流
+                    b.style.animation = '';
+                    b.style.animationDelay = `${i * 0.8}s`;
+                });
+            }
+
+            // ---------- 泡泡点击处理 ----------
+            function onBubbleClick(index, bubbleElement, event) {
+                if (state.isClickLocked) return;
+                if (bubbleElement.classList.contains('bursting')) return;
+                state.isClickLocked = true;
+
+                const isCorrect = (index === state.correctBubbleIndex);
+                const q = state.currentQuestion;
+
+                // 破裂点击的泡泡
+                bubbleElement.classList.add('bursting');
+
+                if (isCorrect) {
+                    // 正确
+                    state.stats.correct++;
+                    // 如果是错题复习，从错题列表移除
+                    if (state.isReviewMode && q) {
+                        removeWrongItem(q.level, q.en);
+                    }
+                    // 如果正常模式且该单词在错题列表中，也移除
+                    if (!state.isReviewMode && q && state.wrongItems[q.level] &&
+                        state.wrongItems[q.level].includes(q.en)) {
+                        removeWrongItem(q.level, q.en);
+                    }
+                    showFeedback('😊', '你很棒！', '');
+                } else {
+                    // 错误
+                    state.stats.wrong++;
+                    // 记录错题
+                    if (q) {
+                        addWrongItem(q.level, q.en);
+                    }
+                    // 高亮正确泡泡
+                    highlightCorrectBubble();
+                    showFeedback('😢', '继续加油！', q ? `正确答案：${q.correctCn}` : '');
+                }
+
+                updateLevelButtonsAppearance();
+                updateStatsDisplay();
+
+                // 延迟进入下一题
+                clearTimeout(state.feedbackTimer);
+                state.feedbackTimer = setTimeout(() => {
+                    hideFeedback();
+                    resetAllBubbles();
+                    if (state.isReviewMode && getTotalWrongCount() === 0) {
+                        // 错题全部复习完毕
+                        state.isReviewMode = false;
+                        const oldBadge = $gameArea.querySelector('.review-mode-badge');
+                        if (oldBadge) oldBadge.remove();
+                        state.currentLevel = 1;
+                        updateLevelButtonsAppearance();
+                        $levelTag.textContent = 'Level 1';
+                        showQuickMessage('🎉 所有错题已复习完毕！真棒！');
+                    }
+                    if (state.isReviewMode) {
+                        generateReviewQuestion();
+                    } else {
+                        generateNewQuestion();
+                    }
+                }, 1300);
+            }
+
+            function highlightCorrectBubble() {
+                const allBubbles = $bubblesGrid.querySelectorAll('.bubble');
+                allBubbles.forEach((b, i) => {
+                    if (i === state.correctBubbleIndex) {
+                        b.classList.add('highlight-correct');
+                    }
+                });
+            }
+
+            function resetAllBubbles() {
+                const allBubbles = $bubblesGrid.querySelectorAll('.bubble');
+                allBubbles.forEach(b => {
+                    b.classList.remove('bursting', 'highlight-correct');
+                    b.style.animation = 'none';
+                    b.offsetHeight;
+                    b.style.animation = '';
+                });
+            }
+
+            // ---------- 反馈显示 ----------
+            function showFeedback(emoji, text, answerText) {
+                $feedbackEmoji.textContent = emoji;
+                $feedbackText.textContent = text;
+                $feedbackAnswer.textContent = answerText;
+                $feedbackOverlay.classList.add('show');
+                // 重新触发emoji动画
+                $feedbackEmoji.style.animation = 'none';
+                $feedbackEmoji.offsetHeight;
+                $feedbackEmoji.style.animation = 'emojiBounce 0.5s ease-out';
+            }
+
+            function hideFeedback() {
+                $feedbackOverlay.classList.remove('show');
+            }
+
+            function showQuickMessage(msg) {
+                $feedbackEmoji.textContent = '💬';
+                $feedbackText.textContent = msg;
+                $feedbackAnswer.textContent = '';
+                $feedbackOverlay.classList.add('show');
+                clearTimeout(state.feedbackTimer);
+                state.feedbackTimer = setTimeout(() => {
+                    hideFeedback();
+                }, 1800);
+            }
+
+            // ---------- 工具函数 ----------
+            function shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            // ============================================
+            // 底部水族馆 Canvas 动画
+            // ============================================
+            const canvas = document.getElementById('aquariumCanvas');
+            const ctx = canvas.getContext('2d');
+            let aquariumWidth = canvas.width;
+            let aquariumHeight = canvas.height;
+            let animationFrameId;
+            let fishes = [];
+            let seaweeds = [];
+            let waterBubbles = [];
+            let time = 0;
+
+            function resizeCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                aquariumWidth = rect.width;
+                aquariumHeight = rect.height;
+                canvas.width = aquariumWidth * dpr;
+                canvas.height = aquariumHeight * dpr;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr, dpr);
+                // 重新初始化元素
+                initAquariumElements();
+            }
+
+            function initAquariumElements() {
+                // 水草
+                seaweeds = [];
+                const seaweedCount = Math.floor(aquariumWidth / 70) + 3;
+                for (let i = 0; i < seaweedCount; i++) {
+                    seaweeds.push({
+                        x: (i / seaweedCount) * aquariumWidth + (Math.random() - 0.5) * 50,
+                        baseHeight: 50 + Math.random() * 100,
+                        width: 6 + Math.random() * 10,
+                        phase: Math.random() * Math.PI * 2,
+                        swaySpeed: 0.6 + Math.random() * 1.2,
+                        swayAmplitude: 8 + Math.random() * 20,
+                        color: `hsl(${140 + Math.random()*40}, ${50 + Math.random()*30}%, ${25 + Math.random()*25}%)`,
+                        segments: 5 + Math.floor(Math.random() * 6),
+                    });
+                }
+                // 小鱼
+                fishes = [];
+                const fishCount = Math.floor(aquariumWidth / 120) + 4;
+                for (let i = 0; i < fishCount; i++) {
+                    fishes.push(createFish());
+                }
+                // 水泡泡
+                waterBubbles = [];
+                for (let i = 0; i < 8; i++) {
+                    waterBubbles.push(createWaterBubble(true));
+                }
+            }
+
+            function createFish(startX) {
+                const goingRight = Math.random() > 0.5;
+                const x = startX !== undefined ? startX :
+                    (goingRight ? -40 : aquariumWidth + 40);
+                const colors = [
+                    '#f4a7b9', '#ffd3b6', '#f9e4b7', '#a8e6cf',
+                    '#a4d8f0', '#c5b4e3', '#f0c4d8', '#ffb347',
+                    '#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe',
+                ];
+                return {
+                    x: x,
+                    y: 25 + Math.random() * (aquariumHeight * 0.55),
+                    size: 18 + Math.random() * 30,
+                    speed: 0.4 + Math.random() * 1.8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    goingRight: goingRight,
+                    phase: Math.random() * Math.PI * 2,
+                    verticalDrift: 0.3 + Math.random() * 1.0,
+                    tailWag: 0,
+                };
+            }
+
+            function createWaterBubble(randomY) {
+                return {
+                    x: Math.random() * aquariumWidth,
+                    y: randomY ? Math.random() * aquariumHeight : aquariumHeight + 15,
+                    radius: 3 + Math.random() * 10,
+                    speed: 0.3 + Math.random() * 1.5,
+                    opacity: 0.3 + Math.random() * 0.5,
+                    drift: (Math.random() - 0.5) * 0.6,
+                    wobblePhase: Math.random() * Math.PI * 2,
+                };
+            }
+
+            function drawSeaweed(sw, t) {
+                const baseX = sw.x;
+                const baseY = aquariumHeight;
+                ctx.save();
+                ctx.globalAlpha = 0.75;
+
+                // 使用贝塞尔曲线绘制水草茎
+                const topY = baseY - sw.baseHeight;
+                const sway = Math.sin(t * sw.swaySpeed + sw.phase) * sw.swayAmplitude;
+
+                ctx.beginPath();
+                ctx.moveTo(baseX, baseY);
+
+                const segmentHeight = sw.baseHeight / sw.segments;
+                let currentX = baseX;
+                let currentY = baseY;
+                const cpInfluence = 0.4;
+
+                for (let s = 0; s < sw.segments; s++) {
+                    const segRatio = (s + 1) / sw.segments;
+                    const segSway = sway * segRatio * 1.3;
+                    const nextX = baseX + segSway;
+                    const nextY = baseY - segmentHeight * (s + 1);
+                    const cpX = currentX + segSway * cpInfluence;
+                    const cpY = currentY - segmentHeight * 0.5;
+                    ctx.quadraticCurveTo(cpX, cpY, nextX, nextY);
+                    currentX = nextX;
+                    currentY = nextY;
+                }
+
+                ctx.lineWidth = sw.width;
+                ctx.strokeStyle = sw.color;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // 叶片
+                const leafCount = sw.segments - 2;
+                for (let l = 1; l <= leafCount; l++) {
+                    const leafY = baseY - segmentHeight * (l + 0.5);
+                    const leafRatio = (l + 0.5) / sw.segments;
+                    const leafX = baseX + sway * leafRatio * 1.3;
+                    const leafSize = sw.width * 1.8;
+                    const leafAngle = (Math.sin(t * sw.swaySpeed * 0.7 + sw.phase + l) * 0.5 + 0.3);
+
+                    ctx.save();
+                    ctx.translate(leafX, leafY);
+                    ctx.rotate((l % 2 === 0 ? 1 : -1) * (0.6 + leafAngle));
+                    ctx.beginPath();
+                    ctx.ellipse(0, -leafSize * 0.4, leafSize * 0.55, leafSize * 0.3, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = sw.color.replace('25%', '35%').replace('30%', '42%');
+                    if (sw.color.includes('hsl')) {
+                        ctx.fillStyle = sw.color;
+                    }
+                    ctx.globalAlpha = 0.6;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            function drawFish(fish, t) {
+                ctx.save();
+                ctx.translate(fish.x, fish.y);
+                const faceRight = fish.goingRight;
+                const scaleX = faceRight ? 1 : -1;
+                ctx.scale(scaleX, 1);
+
+                const bodyLength = fish.size;
+                const bodyHeight = fish.size * 0.55;
+
+                // 身体
+                const bodyGrad = ctx.createRadialGradient(bodyLength * 0.15, 0, bodyHeight * 0.1, 0, 0, bodyLength * 0.7);
+                bodyGrad.addColorStop(0, 'rgba(255,255,255,0.7)');
+                bodyGrad.addColorStop(0.35, fish.color);
+                bodyGrad.addColorStop(1, 'rgba(0,0,0,0.2)');
+
+                ctx.beginPath();
+                ctx.ellipse(bodyLength * 0.25, 0, bodyLength * 0.55, bodyHeight * 0.7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // 尾巴
+                fish.tailWag = Math.sin(t * 5 + fish.phase) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(-bodyLength * 0.3, 0);
+                ctx.lineTo(-bodyLength * 0.65, -bodyHeight * 0.55 + fish.tailWag * bodyHeight * 0.4);
+                ctx.lineTo(-bodyLength * 0.65, bodyHeight * 0.55 + fish.tailWag * bodyHeight * 0.4);
+                ctx.closePath();
+                const tailGrad = ctx.createLinearGradient(0, -bodyHeight * 0.5, 0, bodyHeight * 0.5);
+                tailGrad.addColorStop(0, fish.color);
+                tailGrad.addColorStop(1, 'rgba(0,0,0,0.25)');
+                ctx.fillStyle = tailGrad;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+                ctx.stroke();
+
+                // 眼睛
+                const eyeX = bodyLength * 0.42;
+                const eyeY = -bodyHeight * 0.2;
+                ctx.beginPath();
+                ctx.arc(eyeX, eyeY, bodyHeight * 0.22, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(eyeX + bodyHeight * 0.06, eyeY, bodyHeight * 0.11, 0, Math.PI * 2);
+                ctx.fillStyle = '#1a1a1a';
+                ctx.fill();
+
+                // 背鳍
+                ctx.beginPath();
+                ctx.moveTo(bodyLength * 0.05, -bodyHeight * 0.5);
+                ctx.quadraticCurveTo(bodyLength * 0.2, -bodyHeight * 1.05, bodyLength * 0.4, -bodyHeight * 0.35);
+                ctx.fillStyle = fish.color;
+                ctx.globalAlpha = 0.7;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                ctx.restore();
+            }
+
+            function drawWaterBubble(bubble) {
+                ctx.save();
+                ctx.globalAlpha = bubble.opacity;
+                const r = bubble.radius;
+
+                // 泡泡主体
+                const grad = ctx.createRadialGradient(bubble.x - r * 0.3, bubble.y - r * 0.35, r * 0.08,
+                    bubble.x, bubble.y, r);
+                grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+                grad.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+                grad.addColorStop(0.6, 'rgba(200,220,240,0.25)');
+                grad.addColorStop(1, 'rgba(180,200,225,0.05)');
+
+                ctx.beginPath();
+                ctx.arc(bubble.x, bubble.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // 高光点
+                ctx.beginPath();
+                ctx.arc(bubble.x - r * 0.25, bubble.y - r * 0.3, r * 0.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function updateAquarium() {
+                time += 0.016;
+                const t = time;
+
+                // 更新小鱼
+                fishes.forEach(fish => {
+                    fish.x += fish.speed * (fish.goingRight ? 1 : -1);
+                    fish.y += Math.sin(t * fish.verticalDrift + fish.phase) * 0.4;
+                    // 边界检测
+                    if (fish.goingRight && fish.x > aquariumWidth + 60) {
+                        fish.goingRight = false;
+                    } else if (!fish.goingRight && fish.x < -60) {
+                        fish.goingRight = true;
+                    }
+                    // 保持在合理高度
+                    if (fish.y < 10) fish.y = 10;
+                    if (fish.y > aquariumHeight * 0.7) fish.y = aquariumHeight * 0.7;
+                });
+
+                // 更新水泡泡
+                waterBubbles.forEach(bubble => {
+                    bubble.y -= bubble.speed;
+                    bubble.x += bubble.drift + Math.sin(t * 1.5 + bubble.wobblePhase) * 0.3;
+                    if (bubble.y < -20 || bubble.x < -20 || bubble.x > aquariumWidth + 20) {
+                        Object.assign(bubble, createWaterBubble(false));
+                        bubble.y = aquariumHeight + 10;
+                    }
+                });
+                // 控制泡泡数量
+                if (waterBubbles.length < 15 && Math.random() < 0.04) {
+                    waterBubbles.push(createWaterBubble(false));
+                }
+                if (waterBubbles.length > 20) {
+                    waterBubbles.splice(0, waterBubbles.length - 18);
+                }
+
+                // 绘制
+                ctx.clearRect(0, 0, aquariumWidth, aquariumHeight);
+
+                // 底部沙地渐变
+                const sandGrad = ctx.createLinearGradient(0, aquariumHeight - 35, 0, aquariumHeight);
+                sandGrad.addColorStop(0, 'rgba(240,235,225,0.1)');
+                sandGrad.addColorStop(0.5, 'rgba(230,220,210,0.45)');
+                sandGrad.addColorStop(1, 'rgba(210,195,180,0.7)');
+                ctx.fillStyle = sandGrad;
+                ctx.fillRect(0, aquariumHeight - 35, aquariumWidth, 35);
+
+                // 底部小石子
+                ctx.fillStyle = 'rgba(180,170,160,0.5)';
+                for (let i = 0; i < aquariumWidth; i += 35 + Math.random() * 40) {
+                    const sx = i + Math.sin(i * 0.3) * 8;
+                    const sy = aquariumHeight - 6 - Math.random() * 12;
+                    ctx.beginPath();
+                    ctx.ellipse(sx, sy, 8 + Math.random() * 10, 3 + Math.random() * 5, Math.random() * 0.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 绘制水草
+                seaweeds.forEach(sw => drawSeaweed(sw, t));
+
+                // 绘制小鱼
+                fishes.forEach(fish => drawFish(fish, t));
+
+                // 绘制水泡泡
+                waterBubbles.forEach(bubble => drawWaterBubble(bubble));
+
+                animationFrameId = requestAnimationFrame(updateAquarium);
+            }
+
+            // ---------- 初始化 ----------
+            function init() {
+                loadWrongItems();
+                buildLevelButtons();
+                resizeCanvas();
+                initAquariumElements();
+                updateLevelButtonsAppearance();
+                updateStatsDisplay();
+                generateNewQuestion();
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+                animationFrameId = requestAnimationFrame(updateAquarium);
+            }
+
+            // 监听窗口大小变化
+            let resizeDebounce;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeDebounce);
+                resizeDebounce = setTimeout(() => {
+                    resizeCanvas();
+                    initAquariumElements();
+                }, 300);
+            });
+
+            // 错题复习按钮事件
+            $reviewBtn.addEventListener('click', startReviewMode);
+
+            // 键盘快捷键
+            window.addEventListener('keydown', (e) => {
+                if (state.isClickLocked) return;
+                const key = e.key.toLowerCase();
+                const numMap = { '1': 0, '2': 1, '3': 2, '4': 3 };
+                if (numMap[key] !== undefined) {
+                    const bubbles = $bubblesGrid.querySelectorAll('.bubble');
+                    if (bubbles[numMap[key]]) {
+                        bubbles[numMap[key]].click();
+                    }
+                }
+                if (key === 'r' && e.ctrlKey) {
+                    e.preventDefault();
+                    startReviewMode();
+                }
+            });
+
+            // 启动
+            init();
+
+            // ============================================
+            console.log('%c🫧 赖守亮泡泡英语 %c已就绪',
+                'font-size:1.3em;font-weight:bold;color:#002FA7;',
+                'font-size:0.9em;color:#7b5ea7;');
+            console.log('%c© 2025 赖守亮 - 兼容 Adobe Dreamweaver 2025',
+                'font-size:0.75em;color:#a0a0b0;');
+            console.log('%c💡 提示：按数字键 1-4 可快速选择对应泡泡 | Ctrl+R 错题复习',
+                'font-size:0.7em;color:#c5b4e3;');
+            // ============================================
+        })();
+    </script>
+</body>
+</html>
